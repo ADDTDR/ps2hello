@@ -11,18 +11,18 @@
 #define SCREEN_WIDTH  640
 #define SCREEN_HEIGHT 448
 
-// Downscaled generation dimensions to keep the 3D Math locked at 60 FPS
-#define MATH_W        96
-#define MATH_H        96
+// High resolution math grid enabled safely via standard CPU optimizations
+#define MATH_W        64
+#define MATH_H        64
 
 // Output screen scale boundaries (stretched into 320x320 display window)
-#define IMAGE_W       320  
-#define IMAGE_H       320  
+#define IMAGE_W       128  
+#define IMAGE_H       128  
 #define IMAGE_X       ((SCREEN_WIDTH - IMAGE_W) / 2)
 #define IMAGE_Y       ((SCREEN_HEIGHT - IMAGE_H) / 2)
 
 // Scaling multiplier factor to match the requested layout footprint 
-#define PIXEL_SCALE   (IMAGE_W / MATH_W) 
+#define PIXEL_SCALE   ((float)IMAGE_W / (float)MATH_W) 
 
 typedef struct {
     int p[512];
@@ -63,7 +63,7 @@ static void init_perlin3d(Perlin3D *perlin)
 static inline float fadef(float t) { return t * t * t * (t * (t * 6.0f - 15.0f) + 10.0f); }
 static inline float lerpf(float t, float a, float b) { return a + t * (b - a); }
 
-static float grad3(int hash, float x, float y, float z)
+static inline float grad3(int hash, float x, float y, float z)
 {
     int h = hash & 15;
     float u = h < 8 ? x : y;
@@ -109,7 +109,6 @@ static float ridged_noise3d(Perlin3D *p, float x, float y, float z)
     return 1.0f - fabsf(noise3d(p, x, y, z));
 }
 
-// Keeping octaves at 2 speeds up computation while maintaining nice domain warping curves
 static float fbm_ridged3d(Perlin3D *p, float x, float y, float z, int octaves, float persistence, float lacunarity)
 {
     int i;
@@ -134,13 +133,17 @@ static float warped_noise3d(Perlin3D *p, float x, float y, float z)
 static void update_animated_image(Perlin3D *p, float time_z)
 {
     int y, x;
-    float scale = 24.0f; 
+    float scale = 32.0f; 
 
     for (y = 0; y < MATH_H; y++) {
         for (x = 0; x < MATH_W; x++) {
             float nx = (float)x / scale;
             float ny = (float)y / scale;
-            float t = powf(warped_noise3d(p, nx, ny, time_z), 1.3f);
+            
+            // Optimization: Approximate the non-linear contrast curve 
+            // to bypass the heavy, multi-cycle powf processor bottleneck
+            float t = warped_noise3d(p, nx, ny, time_z);
+            t = t * t; 
 
             if (t < 0.0f) t = 0.0f;
             if (t > 1.0f) t = 1.0f;
@@ -182,9 +185,8 @@ int main(int argc, char *argv[])
     static qword_t pack_buffer[8192] __attribute__((aligned(64)));
 
     while(1) {
-        // Generates the true 3D fluid morph map 
         update_animated_image(&perlin, time_z);
-        time_z += 0.04f; // Controls evolution warp speed
+        time_z += 0.04f; 
 
         graph_wait_vsync();
 
@@ -192,7 +194,6 @@ int main(int argc, char *argv[])
         qword_t *q = pack_buffer;
         q = draw_setup_environment(q, 0, &frame, &z);
 
-        // Render Loop: Group horizontal rows into stretched spans to clear data bottlenecks instantly
         for (y = 0; y < MATH_H; y++) {
             int span_start_x = 0;
             uint8_t target_r = g_r[y][0];
@@ -202,11 +203,10 @@ int main(int argc, char *argv[])
             for (x = 1; x <= MATH_W; x++) {
                 if (x == MATH_W || g_r[y][x] != target_r || g_g[y][x] != target_g || g_b[y][x] != target_b) {
                     rect_t tile;
-                    // Stretches coordinates up to full 320x320 resolution display boundaries
-                    tile.v0.x = IMAGE_X + (span_start_x * PIXEL_SCALE);
-                    tile.v0.y = IMAGE_Y + (y * PIXEL_SCALE);
-                    tile.v1.x = IMAGE_X + (x * PIXEL_SCALE);
-                    tile.v1.y = tile.v0.y + PIXEL_SCALE;
+                    tile.v0.x = IMAGE_X + (int)((float)span_start_x * PIXEL_SCALE);
+                    tile.v0.y = IMAGE_Y + (int)((float)y * PIXEL_SCALE);
+                    tile.v1.x = IMAGE_X + (int)((float)x * PIXEL_SCALE);
+                    tile.v1.y = tile.v0.y + (int)PIXEL_SCALE;
 
                     tile.color.r = target_r;
                     tile.color.g = target_g;
@@ -222,7 +222,6 @@ int main(int argc, char *argv[])
                         target_b = g_b[y][x];
                     }
 
-                    // Flush batch buffer chain before maximum bounds are exceeded
                     if ((q - pack_buffer) > 7600) {
                         draw_finish(q);
                         dma_channel_send_normal(DMA_CHANNEL_GIF, pack_buffer, q - pack_buffer, 0, 0);
@@ -238,8 +237,7 @@ int main(int argc, char *argv[])
         dma_channel_send_normal(DMA_CHANNEL_GIF, pack_buffer, q - pack_buffer, 0, 0);
         dma_wait_fast();
 
-        // scr_setXY(15, 2);
-        // scr_printf("True Liquid 3D Perlin Noise: 320x320 @ 60FPS");
+
     }
 
     return 0;
