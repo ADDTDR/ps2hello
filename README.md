@@ -6,16 +6,10 @@ An advanced "Hello World" application running on the PlayStation 2.
 
 This project started as a simple "Hello World" text box on a basic yellow rectangle. To make it more interesting, it was expanded into a real-time 3D Warped Perlin Noise plasma animation background. 
 
- This code probaly does not use the PS2's specialized VU0 and VU1 hardware vector units. Because calculating procedural math on a large canvas causes severe performance impact, the noise is generated on a smaller canvas scale and stretched horizontally using drawing spans to prevent slowdowns.
+ This code probably does not use the PS2's specialized VU0 and VU1 hardware vector units. Because calculating procedural math on a large canvas causes severe performance impact, the noise is generated on a smaller canvas scale and stretched horizontally using drawing spans to prevent slowdowns.
 
 
-## Technical Specifications 🛠️
-* **Resolution Pipeline**: Procedural 3D noise is calculated across a highly dense 96x96 mathematical grid, which the Graphics Synthesizer (GS) seamlessly interpolates into a 320x320 display zone using high-speed filled rectangle spans.
-* **FPU Acceleration**: Utilizes the Emotion Engine's native **Coprocessor 1 (COP1) Hardware Floating-Point Unit** via explicitly applied compiler optimization flags, completely bypassing slow software emulation subroutines (`__addsf3`/`__mulsf3`).
-* **Frame Cadence**: Fully locked at a smooth, stable **60 FPS** on real retail hardware and major emulation layers (PCSX2).
-* **Memory Constraints**: Cache-aligned DMA structures built explicitly inside local scratchpad scopes to prevent bus saturation.
 
----
 
 ## How to Compile with Docker 🐳
 
@@ -49,7 +43,7 @@ mips64r5900el-ps2-elf-gcc -O2 -mhard-float -D_EE -I\$PS2SDK/ee/include -I\(PS2SD
 
 ---
 
-## Native Makefile Build 🏗️
+## Native Makefile Build
 
 For setups running a localized toolchain build directly, the workspace targets are automated using this standardized configuration:
 
