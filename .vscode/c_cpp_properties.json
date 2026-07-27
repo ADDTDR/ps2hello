@@ -1,0 +1,21 @@
+{
+    "configurations": [
+        {
+            "name": "PS2 EE",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "/usr/local/ps2dev/ps2sdk/ee/include",
+                "/usr/local/ps2dev/ps2sdk/common/include"
+            ],
+            "defines": [
+                "__EE__",
+                "_EE"
+            ],
+            "compilerPath": "/usr/local/ps2dev/ee/bin/mips64r5900el-ps2-elf-gcc",
+            "cStandard": "c11",
+            "cppStandard": "c++14",
+            "intelliSenseMode": "linux-gcc-x64"
+        }
+    ],
+    "version": 4
+}

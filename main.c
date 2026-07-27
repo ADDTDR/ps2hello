@@ -15,7 +15,7 @@
 #define MATH_W        64
 #define MATH_H        64
 
-// Output screen scale boundaries (stretched into 320x320 display window)
+// Output screen scale boundaries
 #define IMAGE_W       128  
 #define IMAGE_H       128  
 #define IMAGE_X       ((SCREEN_WIDTH - IMAGE_W) / 2)

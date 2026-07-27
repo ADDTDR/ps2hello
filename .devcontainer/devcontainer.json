@@ -1,0 +1,21 @@
+{
+    "name": "PS2 Development Environment",
+    "image": "ps2dev/gskit:latest",
+    "overrideCommand": true,
+    "containerEnv": {
+        "PS2DEV": "/usr/local/ps2dev",
+        "PS2SDK": "/usr/local/ps2dev/ps2sdk",
+        "GSKIT": "/usr/local/ps2dev/gsKit",
+        "PATH": "/usr/local/ps2dev/bin:/usr/local/ps2dev/ee/bin:/usr/local/ps2dev/iop/bin:/usr/local/ps2dev/dvp/bin:/usr/local/ps2dev/ps2sdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-vscode.cpptools"
+            ]
+        }
+    },
+    "workspaceFolder": "/workspace",
+    "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+    "postCreateCommand": "apk add --no-cache make build-base"
+}
