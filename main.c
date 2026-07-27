@@ -9,15 +9,15 @@
 
 // Screen Dimensions
 #define SCREEN_WIDTH  640
-#define SCREEN_HEIGHT 448
+#define SCREEN_HEIGHT 440
 
 // High resolution math grid enabled safely via standard CPU optimizations
-#define MATH_W        64
-#define MATH_H        64
+#define MATH_W        96
+#define MATH_H        96
 
 // Output screen scale boundaries
-#define IMAGE_W       128  
-#define IMAGE_H       128  
+#define IMAGE_W       640  
+#define IMAGE_H       440  
 #define IMAGE_X       ((SCREEN_WIDTH - IMAGE_W) / 2)
 #define IMAGE_Y       ((SCREEN_HEIGHT - IMAGE_H) / 2)
 
