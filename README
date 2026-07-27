@@ -1,0 +1,35 @@
+# Compile with docker 
+```bash 
+docker run --rm -v $(pwd):/src -w /src \
+  -e PS2DEV=/usr/local/ps2dev \
+  -e PS2SDK=/usr/local/ps2dev/ps2sdk \
+  -e PATH="/usr/local/ps2dev/bin:/usr/local/ps2dev/ee/bin:/usr/local/ps2dev/iop/bin:/usr/local/ps2dev/dvp/bin:/usr/local/ps2dev/ps2sdk/bin:/usr/bin:/bin" \
+  --entrypoint /bin/sh ps2dev/ps2dev:latest -c "mips64r5900el-ps2-elf-gcc -O2 -D_EE -I\$PS2SDK/ee/include -I\$PS2SDK/common/include -L\$PS2SDK/ee/lib main.c -o hello.elf -lkernel -ldebug"
+```
+
+
+# Compile with docker interactive run 
+
+```bash
+docker run -it --rm -v $(pwd):/src -w /src --entrypoint /bin/sh ps2dev/ps2dev:latest
+```
+
+```bash
+export PS2DEV=/usr/local/ps2dev
+export PS2SDK=$PS2DEV/ps2sdk
+export PATH=$PATH:$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin
+mips64r5900el-ps2-elf-gcc -O2 -D_EE -I$PS2SDK/ee/include -I$PS2SDK/common/include -L$PS2SDK/ee/lib main.c -o hello.elf -lkernel -ldebug
+```
+
+
+# Makefile 
+
+```make
+EE_BIN = hello.elf
+EE_OBJS = main.c
+EE_LIBS = -ldebug
+
+include $(PS2DEV)/gsKit/Makefile.pref
+include $(PS2DEV)/ps2sdk/samples/Makefile.pref
+include $(PS2DEV)/ps2sdk/samples/Makefile.eeglobal
+```
